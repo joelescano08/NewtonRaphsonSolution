@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:viewmodels="clr-namespace:NewtonRaphsonSolution.ViewModels"
+             x:Class="NewtonRaphsonSolution.MainPage"
+             BackgroundColor="#F3F4F6">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="25" MaximumWidthRequest="900" HorizontalOptions="Center">
+            
+            <!-- Encabezado Principal -->
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="#1D52B3" Padding="20">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Método de Newton-Raphson" TextColor="White" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Encuentra aproximaciones de raíces reales de funciones matemáticas de forma profesional y precisa." TextColor="#E0E7FF" FontSize="16" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Panel de Configuración -->
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="White" Padding="25">
+                <Border.Shadow>
+                    <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.05" />
+                </Border.Shadow>
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Configuración Inicial" FontSize="20" FontAttributes="Bold" TextColor="#B31D51" />
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="20" RowSpacing="15">
+                        <!-- Función -->
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                            <Label Text="Función f(x):" TextColor="#555" />
+                            <Entry Text="{Binding Expresion}" Placeholder="Ej: x^3-x-2" />
+                        </VerticalStackLayout>
+                        
+                        <!-- Máximo Iteraciones -->
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                            <Label Text="Máx. Iteraciones:" TextColor="#555" />
+                            <Entry Text="{Binding MaxIteraciones}" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+
+                        <!-- Tolerancia -->
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                            <Label Text="Tolerancia:" TextColor="#555" />
+                            <Entry Text="{Binding Tolerancia}" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+
+                        <!-- Switch Búsqueda Automática -->
+                        <VerticalStackLayout Grid.Row="1" Grid.Column="1" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                                <Switch IsToggled="{Binding IsBusquedaAutomatica}" OnColor="#1DB37E" />
+                                <Label Text="Buscar X0 automáticamente" VerticalOptions="Center" TextColor="#555" />
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Valor inicial manual (Oculto si es automático) -->
+                    <VerticalStackLayout IsVisible="{Binding IsBusquedaAutomatica, Converter={toolkit:InvertedBoolConverter}}">
+                        <Label Text="Valor Inicial (X0):" TextColor="#555" />
+                        <Entry Text="{Binding ValorInicial}" Keyboard="Numeric" />
+                    </VerticalStackLayout>
+
+                    <!-- Rango para buscar valor automático (Oculto si es manual) -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="20" IsVisible="{Binding IsBusquedaAutomatica}">
+                        <VerticalStackLayout Grid.Column="0">
+                            <Label Text="Límite Inferior:" TextColor="#555" />
+                            <Entry Text="{Binding IntervaloMin}" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="Límite Superior:" TextColor="#555" />
+                            <Entry Text="{Binding IntervaloMax}" Keyboard="Numeric" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Botón Resolver -->
+                    <Button Text="Resolver" Command="{Binding CalcularCommand}" 
+                            BackgroundColor="#B31D51" TextColor="White" FontSize="18" FontAttributes="Bold" 
+                            CornerRadius="8" HeightRequest="50" Margin="0,15,0,0" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Mensaje Global (Errores o Info) -->
+            <Border IsVisible="{Binding MensajeGlobal, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" 
+                    StrokeShape="RoundRectangle 8" Background="#FFF3CD" StrokeThickness="0" Padding="15">
+                <Label Text="{Binding MensajeGlobal}" TextColor="#856404" HorizontalTextAlignment="Center" FontAttributes="Bold" />
+            </Border>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#1D52B3" HorizontalOptions="Center" />
+
+            <!-- CONTENEDOR DE RESULTADOS -->
+            <VerticalStackLayout IsVisible="{Binding HasResultado}" Spacing="25">
+                
+                <!-- Resumen de Resultados -->
+                <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="White" Padding="25">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.05" />
+                    </Border.Shadow>
+                    
+                    <VerticalStackLayout Spacing="20">
+                        <Label Text="Resultados Generales" FontSize="20" FontAttributes="Bold" TextColor="#B31D51" />
+                        
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="15" ColumnSpacing="20">
+                            
+                            <!-- Raíz Encontrada -->
+                            <Border Grid.Row="0" Grid.ColumnSpan="2" BackgroundColor="#E6F4EA" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="15">
+                                <VerticalStackLayout>
+                                    <Label Text="Raíz Aproximada" TextColor="#1DB37E" FontSize="14" FontAttributes="Bold" />
+                                    <Label Text="{Binding Resultado.Raiz, StringFormat='{0:F8}'}" TextColor="#0B6041" FontSize="26" FontAttributes="Bold" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                                <Label Text="Estado:" TextColor="#555" FontSize="12" />
+                                <Label Text="{Binding Resultado.Mensaje}" FontAttributes="Bold">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Resultado.Convergio}" Value="True">
+                                            <Setter Property="TextColor" Value="#1DB37E" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding Resultado.Convergio}" Value="False">
+                                            <Setter Property="TextColor" Value="#B3331D" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                                <Label Text="Derivada utilizada:" TextColor="#555" FontSize="12" />
+                                <Label Text="{Binding Resultado.MetodoDerivacion}" FontAttributes="Bold" TextColor="#333" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="2" Grid.Column="0">
+                                <Label Text="Iteraciones:" TextColor="#555" FontSize="12" />
+                                <Label Text="{Binding Resultado.Iteraciones}" FontAttributes="Bold" TextColor="#333" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Row="2" Grid.Column="1">
+                                <Label Text="Error final:" TextColor="#555" FontSize="12" />
+                                <Label Text="{Binding Resultado.ErrorFinal, StringFormat='{0:E4}'}" FontAttributes="Bold" TextColor="#333" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Detalles de Iteraciones (Expander) -->
+                <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="White" Padding="25">
+                    <Border.Shadow>
+                        <Shadow Brush="Black" Offset="0,4" Radius="10" Opacity="0.05" />
+                    </Border.Shadow>
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Detalle de Iteraciones" FontSize="20" FontAttributes="Bold" TextColor="#B37F1D" />
+                        
+                        <CollectionView ItemsSource="{Binding Resultado.IteracionesLista}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border StrokeShape="RoundRectangle 8" StrokeThickness="1" Stroke="#E0E0E0" Background="White" Margin="0,5">
+                                        <toolkit:Expander>
+                                            <!-- Cabecera del Expander -->
+                                            <toolkit:Expander.Header>
+                                                <Grid ColumnDefinitions="Auto, *, Auto" Padding="15">
+                                                    <Label Grid.Column="0" Text="{Binding Numero, StringFormat='Iteración {0}'}" FontAttributes="Bold" TextColor="#1D52B3" VerticalOptions="Center" />
+                                                    <Label Grid.Column="1" Text="{Binding Xn, StringFormat='Xn: {0:F6}'}" Margin="20,0,0,0" TextColor="#555" VerticalOptions="Center" />
+                                                    <Label Grid.Column="2" Text="▼" TextColor="#999" FontAttributes="Bold" VerticalOptions="Center" />
+                                                </Grid>
+                                            </toolkit:Expander.Header>
+                                            
+                                            <!-- Contenido Desplegable -->
+                                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="15" Padding="15" BackgroundColor="#FAFAFA">
+                                                <VerticalStackLayout Grid.Row="0" Grid.Column="0">
+                                                    <Label Text="f(Xn):" FontSize="12" TextColor="#777" />
+                                                    <Label Text="{Binding FXn, StringFormat='{0:F8}'}" FontAttributes="Bold" />
+                                                </VerticalStackLayout>
+                                                <VerticalStackLayout Grid.Row="0" Grid.Column="1">
+                                                    <Label Text="f'(Xn):" FontSize="12" TextColor="#777" />
+                                                    <Label Text="{Binding FPrimaXn, StringFormat='{0:F8}'}" FontAttributes="Bold" />
+                                                </VerticalStackLayout>
+                                                
+                                                <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                                                    <Label Text="Corrección:" FontSize="12" TextColor="#777" />
+                                                    <Label Text="{Binding Correccion, StringFormat='{0:F8}'}" FontAttributes="Bold" />
+                                                </VerticalStackLayout>
+                                                <VerticalStackLayout Grid.Row="1" Grid.Column="1">
+                                                    <Label Text="Error Absoluto:" FontSize="12" TextColor="#777" />
+                                                    <Label Text="{Binding Error, StringFormat='{0:E4}'}" FontAttributes="Bold" TextColor="#B3331D" />
+                                                </VerticalStackLayout>
+
+                                                <!-- Resultado Parcial Xn+1 destacado -->
+                                                <Border Grid.Row="2" Grid.ColumnSpan="2" BackgroundColor="#EFEFEF" StrokeThickness="0" StrokeShape="RoundRectangle 6" Padding="10">
+                                                    <VerticalStackLayout>
+                                                        <Label Text="Próxima aproximación (Xn+1):" FontSize="12" TextColor="#777" />
+                                                        <Label Text="{Binding XnMas1, StringFormat='{0:F10}'}" FontAttributes="Bold" TextColor="#1DB37E" />
+                                                    </VerticalStackLayout>
+                                                </Border>
+                                            </Grid>
+                                        </toolkit:Expander>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+            
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
