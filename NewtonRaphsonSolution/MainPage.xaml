@@ -7,8 +7,9 @@
 
     <!-- Título de la Aplicación en la barra superior -->
     <Shell.TitleView>
+
         <Label Text="Equipo Ronaldo de Assis Solutions" 
-               TextColor="White" 
+               TextColor="Purple" 
                FontSize="16" 
                FontAttributes="Bold"
                VerticalOptions="Center" 
@@ -19,8 +20,6 @@
     <ContentPage.Background>
         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#B31D51" Offset="0.0" />
-            <GradientStop Color="#B3331D" Offset="0.25" />
-            <GradientStop Color="#B37F1D" Offset="0.5" />
             <GradientStop Color="#1DB37E" Offset="0.75" />
             <GradientStop Color="#1D52B3" Offset="1.0" />
         </LinearGradientBrush>
@@ -30,7 +29,7 @@
         <VerticalStackLayout Padding="30" Spacing="25" MaximumWidthRequest="900" HorizontalOptions="Center">
             
             <!-- Encabezado Principal -->
-            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="#1D52B3" Padding="20">
+            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="Purple" Padding="20">
                 <VerticalStackLayout Spacing="5">
                     <Label Text="Método de Newton-Raphson" TextColor="White" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" />
                     <Label Text="Encuentra aproximaciones de raíces reales de funciones matemáticas de forma profesional y precisa." TextColor="#E0E7FF" FontSize="16" HorizontalOptions="Center" HorizontalTextAlignment="Center" />

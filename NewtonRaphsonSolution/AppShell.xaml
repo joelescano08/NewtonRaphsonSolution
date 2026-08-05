@@ -7,7 +7,7 @@
     Title="NewtonRaphsonSolution">
 
     <ShellContent
-        Title="Home"
+        Title="Ronaldo de Assis Solutions"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 
