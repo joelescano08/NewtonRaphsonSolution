@@ -3,8 +3,28 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:viewmodels="clr-namespace:NewtonRaphsonSolution.ViewModels"
-             x:Class="NewtonRaphsonSolution.MainPage"
-             BackgroundColor="#F3F4F6">
+             x:Class="NewtonRaphsonSolution.MainPage">
+
+    <!-- Título de la Aplicación en la barra superior -->
+    <Shell.TitleView>
+        <Label Text="Equipo Ronaldo de Assis Solutions" 
+               TextColor="White" 
+               FontSize="16" 
+               FontAttributes="Bold"
+               VerticalOptions="Center" 
+               HorizontalOptions="Center" />
+    </Shell.TitleView>
+
+    <!-- Gradiente de Fondo -->
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#B31D51" Offset="0.0" />
+            <GradientStop Color="#B3331D" Offset="0.25" />
+            <GradientStop Color="#B37F1D" Offset="0.5" />
+            <GradientStop Color="#1DB37E" Offset="0.75" />
+            <GradientStop Color="#1D52B3" Offset="1.0" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
 
     <ScrollView>
         <VerticalStackLayout Padding="30" Spacing="25" MaximumWidthRequest="900" HorizontalOptions="Center">
@@ -29,19 +49,19 @@
                         <!-- Función -->
                         <VerticalStackLayout Grid.Row="0" Grid.Column="0">
                             <Label Text="Función f(x):" TextColor="#555" />
-                            <Entry Text="{Binding Expresion}" Placeholder="Ej: x^3-x-2" />
+                            <Entry Text="{Binding Expresion}" Placeholder="Ej: x^3-x-2" TextColor="Black" />
                         </VerticalStackLayout>
                         
                         <!-- Máximo Iteraciones -->
                         <VerticalStackLayout Grid.Row="0" Grid.Column="1">
                             <Label Text="Máx. Iteraciones:" TextColor="#555" />
-                            <Entry Text="{Binding MaxIteraciones}" Keyboard="Numeric" />
+                            <Entry Text="{Binding MaxIteraciones}" Keyboard="Numeric" TextColor="Black" />
                         </VerticalStackLayout>
 
                         <!-- Tolerancia -->
                         <VerticalStackLayout Grid.Row="1" Grid.Column="0">
                             <Label Text="Tolerancia:" TextColor="#555" />
-                            <Entry Text="{Binding Tolerancia}" Keyboard="Numeric" />
+                            <Entry Text="{Binding Tolerancia}" Keyboard="Numeric" TextColor="Black" />
                         </VerticalStackLayout>
 
                         <!-- Switch Búsqueda Automática -->
@@ -56,18 +76,18 @@
                     <!-- Valor inicial manual (Oculto si es automático) -->
                     <VerticalStackLayout IsVisible="{Binding IsBusquedaAutomatica, Converter={toolkit:InvertedBoolConverter}}">
                         <Label Text="Valor Inicial (X0):" TextColor="#555" />
-                        <Entry Text="{Binding ValorInicial}" Keyboard="Numeric" />
+                        <Entry Text="{Binding ValorInicial}" Keyboard="Numeric" TextColor="Black" />
                     </VerticalStackLayout>
 
                     <!-- Rango para buscar valor automático (Oculto si es manual) -->
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="20" IsVisible="{Binding IsBusquedaAutomatica}">
                         <VerticalStackLayout Grid.Column="0">
                             <Label Text="Límite Inferior:" TextColor="#555" />
-                            <Entry Text="{Binding IntervaloMin}" Keyboard="Numeric" />
+                            <Entry Text="{Binding IntervaloMin}" Keyboard="Numeric" TextColor="Black" />
                         </VerticalStackLayout>
                         <VerticalStackLayout Grid.Column="1">
                             <Label Text="Límite Superior:" TextColor="#555" />
-                            <Entry Text="{Binding IntervaloMax}" Keyboard="Numeric" />
+                            <Entry Text="{Binding IntervaloMax}" Keyboard="Numeric" TextColor="Black" />
                         </VerticalStackLayout>
                     </Grid>
 
@@ -167,16 +187,16 @@
                                             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="15" Padding="15" BackgroundColor="#FAFAFA">
                                                 <VerticalStackLayout Grid.Row="0" Grid.Column="0">
                                                     <Label Text="f(Xn):" FontSize="12" TextColor="#777" />
-                                                    <Label Text="{Binding FXn, StringFormat='{0:F8}'}" FontAttributes="Bold" />
+                                                    <Label Text="{Binding FXn, StringFormat='{0:F8}'}" FontAttributes="Bold" TextColor="#333" />
                                                 </VerticalStackLayout>
                                                 <VerticalStackLayout Grid.Row="0" Grid.Column="1">
                                                     <Label Text="f'(Xn):" FontSize="12" TextColor="#777" />
-                                                    <Label Text="{Binding FPrimaXn, StringFormat='{0:F8}'}" FontAttributes="Bold" />
+                                                    <Label Text="{Binding FPrimaXn, StringFormat='{0:F8}'}" FontAttributes="Bold" TextColor="#333" />
                                                 </VerticalStackLayout>
                                                 
                                                 <VerticalStackLayout Grid.Row="1" Grid.Column="0">
                                                     <Label Text="Corrección:" FontSize="12" TextColor="#777" />
-                                                    <Label Text="{Binding Correccion, StringFormat='{0:F8}'}" FontAttributes="Bold" />
+                                                    <Label Text="{Binding Correccion, StringFormat='{0:F8}'}" FontAttributes="Bold" TextColor="#333" />
                                                 </VerticalStackLayout>
                                                 <VerticalStackLayout Grid.Row="1" Grid.Column="1">
                                                     <Label Text="Error Absoluto:" FontSize="12" TextColor="#777" />
