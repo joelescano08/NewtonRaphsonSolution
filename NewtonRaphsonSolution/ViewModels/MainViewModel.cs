@@ -2,6 +2,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NewtonRaphsonSolution.Models;
 using NewtonRaphsonSolution.Services;
+using OxyPlot;
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace NewtonRaphsonSolution.ViewModels
@@ -9,6 +12,7 @@ namespace NewtonRaphsonSolution.ViewModels
     public partial class MainViewModel : ObservableObject
     {
         private readonly INewtonRaphsonService _newtonRaphsonService;
+        private readonly IGraphService _graphService;
 
         // Entradas
         [ObservableProperty]
@@ -46,9 +50,38 @@ namespace NewtonRaphsonSolution.ViewModels
         [ObservableProperty]
         private bool isBusy;
 
-        public MainViewModel(INewtonRaphsonService newtonRaphsonService)
+        // --- Gráfico y Animación ---
+        public PlotModel ModeloGrafico => _graphService.Model;
+
+        [ObservableProperty]
+        private bool mostrarConstruccion;
+
+        partial void OnMostrarConstruccionChanged(bool value)
+        {
+            if (IteracionSeleccionada != null)
+            {
+                _graphService.PlotIteration(IteracionSeleccionada, Expresion, value);
+            }
+        }
+
+        [ObservableProperty]
+        private NewtonIteration? iteracionSeleccionada;
+
+        partial void OnIteracionSeleccionadaChanged(NewtonIteration? value)
+        {
+            if (value != null)
+            {
+                _graphService.PlotIteration(value, Expresion, MostrarConstruccion);
+            }
+        }
+
+        [ObservableProperty]
+        private bool isPlaying;
+
+        public MainViewModel(INewtonRaphsonService newtonRaphsonService, IGraphService graphService)
         {
             _newtonRaphsonService = newtonRaphsonService;
+            _graphService = graphService;
         }
 
         [RelayCommand]
@@ -64,8 +97,10 @@ namespace NewtonRaphsonSolution.ViewModels
             HasResultado = false;
             MensajeGlobal = string.Empty;
             Resultado = null;
+            IsPlaying = false;
+            _graphService.Clear();
 
-            // Pequeña pausa para permitir que la UI reaccione y muestre un indicador de carga si fuera necesario
+            // Pequeña pausa para permitir que la UI reaccione y muestre un indicador de carga
             await Task.Delay(50);
 
             try
@@ -79,7 +114,6 @@ namespace NewtonRaphsonSolution.ViewModels
                     if (x0Automatico.HasValue)
                     {
                         x0 = x0Automatico.Value;
-                        // Actualizamos el valor inicial visual para que el usuario vea qué número se eligió
                         ValorInicial = x0; 
                     }
                     else
@@ -92,6 +126,23 @@ namespace NewtonRaphsonSolution.ViewModels
 
                 Resultado = _newtonRaphsonService.Calcular(Expresion, x0, Tolerancia, MaxIteraciones);
                 HasResultado = true;
+
+                if (Resultado.IteracionesLista.Any())
+                {
+                    // Determinar el rango X para dibujar la función principal basándonos en las iteraciones
+                    double minX = Resultado.IteracionesLista.Min(i => Math.Min(i.Xn, i.XnMas1)) - 2;
+                    double maxX = Resultado.IteracionesLista.Max(i => Math.Max(i.Xn, i.XnMas1)) + 2;
+                    
+                    if (Math.Abs(maxX - minX) < 1e-6) // Si min y max son iguales
+                    {
+                        minX -= 5;
+                        maxX += 5;
+                    }
+
+                    _graphService.PlotFunction(Expresion, minX, maxX);
+                    _graphService.ResetZoom();
+                    IteracionSeleccionada = Resultado.IteracionesLista.First();
+                }
             }
             catch (System.Exception ex)
             {
@@ -100,6 +151,51 @@ namespace NewtonRaphsonSolution.ViewModels
             finally
             {
                 IsBusy = false;
+            }
+        }
+
+        [RelayCommand]
+        private async Task PlayAnimationAsync()
+        {
+            if (Resultado == null || !Resultado.IteracionesLista.Any()) return;
+            
+            IsPlaying = true;
+            
+            int startIndex = 0;
+            if (IteracionSeleccionada != null)
+            {
+                startIndex = Resultado.IteracionesLista.IndexOf(IteracionSeleccionada);
+                // Si estamos en la última, reproducimos desde el principio
+                if (startIndex == Resultado.IteracionesLista.Count - 1)
+                {
+                    startIndex = 0;
+                }
+            }
+
+            for (int i = startIndex; i < Resultado.IteracionesLista.Count; i++)
+            {
+                if (!IsPlaying) break; // Se pausó
+                
+                IteracionSeleccionada = Resultado.IteracionesLista[i];
+                await Task.Delay(800); // 800ms por frame para que sea didáctico
+            }
+
+            IsPlaying = false;
+        }
+
+        [RelayCommand]
+        private void PauseAnimation()
+        {
+            IsPlaying = false;
+        }
+
+        [RelayCommand]
+        private void ResetAnimation()
+        {
+            IsPlaying = false;
+            if (Resultado != null && Resultado.IteracionesLista.Any())
+            {
+                IteracionSeleccionada = Resultado.IteracionesLista.First();
             }
         }
     }

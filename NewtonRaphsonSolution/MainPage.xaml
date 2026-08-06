@@ -7,7 +7,6 @@
 
     <!-- Título de la Aplicación en la barra superior -->
     <Shell.TitleView>
-
         <Label Text="Equipo Ronaldo de Assis Solutions" 
                TextColor="Purple" 
                FontSize="16" 
@@ -27,7 +26,6 @@
 
     <ScrollView>
         <VerticalStackLayout Padding="30" Spacing="25" MaximumWidthRequest="900" HorizontalOptions="Center">
-            
             <!-- Encabezado Principal -->
             <Border StrokeShape="RoundRectangle 12" StrokeThickness="0" Background="Purple" Padding="20">
                 <VerticalStackLayout Spacing="5">
